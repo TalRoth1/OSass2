@@ -89,3 +89,16 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_lcg_srand(void){
+  //TODO: implement
+
+  lcg_rand(seed);
+  return 0;
+}
+uint64
+sys_lcg_rand(void){
+  //TODO: implement
+  return lcg_rand(void);
+}

@@ -14,6 +14,7 @@ struct proc *initproc;
 
 int nextpid = 1;
 struct spinlock pid_lock;
+static uint rand_state = 1;
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
@@ -51,6 +52,7 @@ procinit(void)
   
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
+  initlock(&rand_lock, "rand");
   for(p = proc; p < &proc[NPROC]; p++) {
       initlock(&p->lock, "proc");
       p->state = UNUSED;
@@ -680,4 +682,24 @@ procdump(void)
     printf("%d %s %s", p->pid, state, p->name);
     printf("\n");
   }
+}
+
+void 
+lcg_srand(uint seed){
+  acquire(&rand_lock);
+  rand_state = seed;
+  release(&rand_lock);
+}
+
+uint
+lcg_rand(void){
+  uint res;
+  acquire(&rand_lock);
+  
+  rand_state = rand_state * 1664525 + 1013904223;
+  
+  res = rand_state;
+  
+  release(&rand_lock);
+  return res;
 }
