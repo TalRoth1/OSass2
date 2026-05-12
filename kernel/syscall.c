@@ -58,7 +58,10 @@ argint(int n, int *ip)
 {
   *ip = argraw(n);
 }
-
+void arguint(int n, uint *ip)
+{
+  *ip = argraw(n);
+}
 // Retrieve an argument as a pointer.
 // Doesn't check for legality, since
 // copyin/copyout will do that.
@@ -128,7 +131,7 @@ static uint64 (*syscalls[])(void) = {
 [SYS_link]    sys_link,
 [SYS_mkdir]   sys_mkdir,
 [SYS_close]   sys_close,
-[SYS_lcg_srand] sys_lcg_srand
+[SYS_lcg_srand] sys_lcg_srand,
 [SYS_lcg_rand] sys_lcg_rand
 };
 

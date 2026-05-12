@@ -92,13 +92,14 @@ sys_uptime(void)
 
 uint64
 sys_lcg_srand(void){
-  //TODO: implement
-
-  lcg_rand(seed);
+  
+  uint seed;
+  arguint(0, &seed);
+  lcg_srand(seed);
   return 0;
 }
 uint64
 sys_lcg_rand(void){
-  //TODO: implement
-  return lcg_rand(void);
+  
+  return lcg_rand();
 }
