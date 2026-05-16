@@ -103,3 +103,18 @@ sys_lcg_rand(void){
   
   return lcg_rand();
 }
+
+sys_setgid(void)
+{
+  int gid;
+  argint(0, &gid);
+  setgid(gid);
+  return 0;
+}
+
+uint64
+sys_getgid(void)
+{
+  return getgid();
+}
+

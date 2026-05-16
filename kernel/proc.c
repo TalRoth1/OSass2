@@ -5,17 +5,20 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "israelilock.h"
 
+#define NISRAEL 15
 struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
-
+struct israelilock israelilocks[NISRAEL];
 struct proc *initproc;
 
 int nextpid = 1;
 struct spinlock pid_lock;
 static uint rand_state = 1;
 struct spinlock rand_lock;
+int groups = 10;
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
@@ -703,4 +706,15 @@ lcg_rand(void){
   
   release(&rand_lock);
   return res;
+}
+
+void
+setgid(int gid)
+{
+  myproc()->gid = gid;
+}
+
+int
+getgid(){
+  return myproc()->gid;
 }
