@@ -104,6 +104,7 @@ sys_lcg_rand(void){
   return lcg_rand();
 }
 
+uint64
 sys_setgid(void)
 {
   int gid;

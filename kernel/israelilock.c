@@ -7,6 +7,10 @@
 #include "proc.h"
 #include "israelilock.h"
 
+
+int getUniqueId(){
+    return lcg_rand();
+}
 void
 initisraelilock(struct israelilock *lk, char * name, int favoritism){
   initlock(&lk->lk, "israeli lock");
@@ -16,9 +20,7 @@ initisraelilock(struct israelilock *lk, char * name, int favoritism){
   lk->pid = 0;
   lk->favoritism = favoritism;
 }
-int getUniqueId(){
-    return lcg_rand();
-}
+
 void
 acquireisraeli(struct israelilock *lk)
 {
@@ -32,12 +34,17 @@ acquireisraeli(struct israelilock *lk)
   }
   lk->locked = 1;
   lk->waiting_number --;
-  int procIndex;
+  int procIndex = -1;
   for(int i = 0; i < lk->waiting_number; i++){
     if (lk->waiting_procs[i]->pid == myproc()->pid){
         procIndex = i;
         break;
     }
+  }
+  if(procIndex == -1){
+    //TODO: understand what to do here
+      release(&lk->lk);
+      return;
   }
   for(int i = procIndex; i < 15; i++){
     lk->waiting_procs[i] = lk->waiting_procs[i+1];
