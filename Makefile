@@ -117,6 +117,8 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 .PRECIOUS: %.o
 
 UPROGS=\
+	$U/_relay_race\
+	$U/_israeli_test\
 	$U/_random_test\
 	$U/_cat\
 	$U/_echo\

@@ -7,6 +7,8 @@
 #include "defs.h"
 #include "israelilock.h"
 
+
+#define NWAITING 16
 #define NISRAEL 15
 struct cpu cpus[NCPU];
 
@@ -717,4 +719,76 @@ setgid(int gid)
 int
 getgid(){
   return myproc()->gid;
+}
+
+int israeli_create(int favoritism){
+  struct israelilock *lk;
+  for(int i = 0; i < NISRAEL; i++){
+    if(israelilocks[i].lid == 0){ 
+      lk = &israelilocks[i];
+      initisraelilock(lk, "israeli lock", favoritism);
+      return lk->lid;
+    }
+  }
+  return -1;
+}
+
+int israeli_acquire(int lock_id){
+  struct israelilock *lk = 0;
+  for(int i = 0; i < NISRAEL; i++){
+    if(israelilocks[i].lid == lock_id){
+      lk = &israelilocks[i];
+      break;
+    }
+  }
+  if(lk == 0){
+    return -1;
+  }
+  acquireisraeli(lk);
+  return 0;
+}
+
+int israeli_release(int lock_id){
+  struct israelilock *lk = 0;
+  for(int i = 0; i < NISRAEL; i++){
+    if(israelilocks[i].lid == lock_id){
+      lk = &israelilocks[i];
+      break;
+    }
+  }
+  if(lk == 0){
+    return -1;
+  }
+  releaseisraeli(lk);
+  return 0;
+}
+
+int israeli_destroy(int lock_id){
+  struct israelilock *lk = 0;
+  for(int i = 0; i < NISRAEL; i++){
+    if(israelilocks[i].lid == lock_id){
+      lk = &israelilocks[i];
+      break;
+    }
+  }
+  if(lk == 0){
+    return -1;
+  }
+  acquire(&lk->lk);
+  if(lk->locked || lk->waiting_number > 0){
+    release(&lk->lk);
+    return -1;
+  }
+  for(int i = 0; i < NWAITING ; i++){
+    lk->waiting_procs[i] = 0;
+  }
+  lk->lid = 0;
+  lk->favoritism = 0;
+  lk->next_pid = 0;
+  lk->locked = 0;
+  lk->pid = 0;
+  lk->waiting_number = 0;
+  release(&lk->lk);
+  lk = 0;
+  return 0;
 }

@@ -8,6 +8,7 @@ struct spinlock;
 struct sleeplock;
 struct stat;
 struct superblock;
+struct israelilock;
 
 // bio.c
 void            binit(void);
@@ -110,6 +111,10 @@ void            lcg_srand(uint seed);
 uint            lcg_rand(void);
 void            setgid(int gid);
 int             getgid(void);
+int             israeli_create(int favoritism);
+int             israeli_acquire(int lock_id);
+int             israeli_release(int lock_id);
+int             israeli_destroy(int lock_id);
 
 // swtch.S
 void            swtch(struct context*, struct context*);
@@ -127,6 +132,12 @@ void            acquiresleep(struct sleeplock*);
 void            releasesleep(struct sleeplock*);
 int             holdingsleep(struct sleeplock*);
 void            initsleeplock(struct sleeplock*, char*);
+
+// israelilock.c
+void            acquireisraeli(struct israelilock*);
+void            releaseisraeli(struct israelilock *);
+int             holdingisraeli(struct israelilock *);
+void            initisraelilock(struct israelilock *, char * , int);
 
 // string.c
 int             memcmp(const void*, const void*, uint);
